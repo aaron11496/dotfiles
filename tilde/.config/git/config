@@ -49,3 +49,5 @@
 	algorithm = histogram
 	noprefix = yes
 	submodule = diff
+[pull]
+	ff = only

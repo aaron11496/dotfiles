@@ -15,6 +15,8 @@ HISTFILE=~/.zsh_history
 
 setopt extendedglob check_jobs interactive_comments rcquotes transient_rprompt  # etc
 
+[[ -e ~/parkade-server/.completions ]] && fpath+=~/parkade-server/.completions
+
 # Use modern completion system
 fpath+=~/.zfunc
 autoload bashcompinit
@@ -89,10 +91,35 @@ if [ -f ~/google-cloud-sdk/completion.zsh.inc ]; then . ~/google-cloud-sdk/compl
 
 PATH="$PATH:$HOME/.local/bin"
 
-export PYENV_ROOT="$HOME/.pyenv"
-command -v pyenv >/dev/null || export PATH="$PYENV_ROOT/bin:$PATH"
-eval "$(pyenv init -)"
+# export PYENV_ROOT="$HOME/.pyenv"
+# command -v pyenv >/dev/null || export PATH="$PYENV_ROOT/bin:$PATH"
+# eval "$(pyenv init -)"
 
-eval "$(pyenv virtualenv-init -)"
+# eval "$(pyenv virtualenv-init -)"
 
 export PYTHONSTARTUP=~/.pythonstartup.py
+
+export ANDROID_HOME="/usr/lib/android-sdk"
+
+# export NVM_DIR="$HOME/.nvm"
+# [ -s "$NVM_DIR/nvm.sh" ] && \. "$NVM_DIR/nvm.sh"  # This loads nvm
+# [ -s "$NVM_DIR/bash_completion" ] && \. "$NVM_DIR/bash_completion"  # This loads nvm bash_completion
+# # nvm use 24.12.0
+
+export PARKADE_LOG_LEVEL=CRITICAL
+export PYTEST_ADDOPTS="--show-capture=no --tb=short"
+export PARKADE_LOCAL_DB_HOST=localhost
+export UV_LINK_MODE=copy
+
+
+
+  export NVM_DIR="$HOME/.nvm"
+  # Lazy load nvm - only loads when you actually call nvm/node/npm
+  nvm() {
+    unset -f nvm node npm npx
+    [ -s "$NVM_DIR/nvm.sh" ] && source "$NVM_DIR/nvm.sh"
+    nvm "$@"
+  }
+  node() { nvm; node "$@"; }
+  npm()  { nvm; npm "$@"; }
+  npx()  { nvm; npx "$@"; }
