@@ -4,19 +4,7 @@
 \set ON_ERROR_ROLLBACK interactive
 
 \pset null '(null)'
-\timing
 \x auto
-
-SELECT :'DBNAME' || :'HOST' ILIKE '%shoup-db%' AS is_prod,
-       :'DBNAME' || :'HOST' ILIKE '%park-db%' AS is_staging
-\gset
-
-\if :is_staging
-    \set PROMPT1 '%[%033[1;35m%]%M %n@%[%033[1m%]%/%[%033[0m%]%R%# '
-\elif :is_prod
-    \set PROMPT1 '%[%033[1;31m%]%M %n@%[%033[1m%]%/%[%033[0m%]%R%# '
-\else
-    \set PROMPT1 '%[%033[1m%]%M %n@%/%R%[%033[0m%]%# '
-\endif
+\timing
 
 \set PROMPT2 '%R > '

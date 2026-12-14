@@ -3,7 +3,7 @@
 bindkey -e  # emacs-style keybindings
 
 export EDITOR='vim'
-export BROWSER='google-chrome'
+# export BROWSER='google-chrome'
 export MINICOM='-c on'
 
 setopt auto_cd auto_pushd cdable_vars pushd_ignore_dups pushd_silent auto_param_slash  # cd
@@ -60,6 +60,12 @@ zstyle ':vcs_info:git:*' formats " %B%F{magenta}%b%%b%f%m%u%c"
 zstyle ':vcs_info:git:*' actionformats " %F{red}%b|%a%%b%f%m%u%c"
 zstyle ':vcs_info:git:*' stagedstr "%B%F{green}+%f%b"
 zstyle ':vcs_info:git:*' unstagedstr "%B%F{red}?%f%b"
+zstyle ':vcs_info:git+set-message:*' hooks space-before-status
+
+# Separate the ?/+ markers from the branch name with one space.
++vi-space-before-status() {
+    [[ -n ${hook_com[unstaged]}${hook_com[staged]} ]] && hook_com[unstaged]=" ${hook_com[unstaged]}"
+}
 
 precmd() { vcs_info }
 
@@ -112,14 +118,29 @@ export PARKADE_LOCAL_DB_HOST=localhost
 export UV_LINK_MODE=copy
 
 
+# export NVM_DIR="$HOME/.nvm"a
+# # Lazy load nvm - only loads when you actually call nvm/node/npm
+# nvm() {
+#   unset -f nvm node npm npx
+#   [ -s "$NVM_DIR/nvm.sh" ] && source "$NVM_DIR/nvm.sh"
+#   nvm "$@"
+# }
+# node() { nvm; node "$@"; }
+# npm()  { nvm; npm "$@"; }
+# npx()  { nvm; npx "$@"; }
+export NVM_DIR="$HOME/.nvm"
+export PATH="$NVM_DIR/versions/node/v24.12.0/bin:$PATH"
+nvm() { unset -f nvm; source "$NVM_DIR/nvm.sh" --no-use; nvm "$@"; }
 
-  export NVM_DIR="$HOME/.nvm"
-  # Lazy load nvm - only loads when you actually call nvm/node/npm
-  nvm() {
-    unset -f nvm node npm npx
-    [ -s "$NVM_DIR/nvm.sh" ] && source "$NVM_DIR/nvm.sh"
-    nvm "$@"
-  }
-  node() { nvm; node "$@"; }
-  npm()  { nvm; npm "$@"; }
-  npx()  { nvm; npx "$@"; }
+
+# export GITHUB_PERSONAL_ACCESS_TOKEN="$(gh auth token)"
+
+# >>> vscode python
+# version: 0.1.1
+if [ -z "$VSCODE_PYTHON_AUTOACTIVATE_GUARD" ]; then
+    export VSCODE_PYTHON_AUTOACTIVATE_GUARD=1
+    if [ -n "$VSCODE_PYTHON_ZSH_ACTIVATE" ] && [ "$TERM_PROGRAM" = "vscode" ]; then
+        eval "$VSCODE_PYTHON_ZSH_ACTIVATE" || true
+    fi
+fi
+# <<< vscode python
