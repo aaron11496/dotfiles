@@ -12,8 +12,8 @@ setopt extendedglob check_jobs interactive_comments rcquotes transient_rprompt  
 
 # Completion
 autoload -Uz compinit
-eval "$(dircolors -b)"
 compinit
+[[ -r ~/.aliases ]] && source ~/.aliases  # sets LS_COLORS for completion
 zstyle ':completion:*' use-cache on
 zstyle ':completion:*' cache-path ~/.zsh/cache
 zstyle ':completion:*' completer _expand _extensions _complete _approximate
@@ -42,7 +42,6 @@ for key in '^[[B' "${terminfo[kcud1]}"; do [[ -n $key ]] && bindkey "$key" down-
 unset key
 
 [[ -x /usr/bin/lesspipe ]] && eval $(SHELL=/bin/sh lesspipe)
-[[ -e ~/.aliases ]] && source ~/.aliases
 
 export VIRTUAL_ENV_DISABLE_PROMPT=1
 
@@ -105,19 +104,32 @@ man() {
         man "$@"
 }
 
-PATH="$PATH:$HOME/.local/bin"
+typeset -U path PATH
+path+=("$HOME/.local/bin")
 
 export PYTHONSTARTUP=~/.pythonstartup.py
-export PYTEST_ADDOPTS="--show-capture=no --tb=short"
-export UV_LINK_MODE=copy
 
-# Put nvm's default Node on PATH without loading nvm; `nvm alias default <version>` switches it.
+# Resolve numeric defaults without loading nvm. Let nvm handle aliases like lts/*.
 if [[ -r "$HOME/.nvm/nvm.sh" ]]; then
     export NVM_DIR="$HOME/.nvm"
-    nvm_default_bin=( $NVM_DIR/versions/node/v${$(<$NVM_DIR/alias/default)#v}*(N/nOn[1]) )
-    [[ -n $nvm_default_bin ]] && export PATH="$nvm_default_bin/bin:$PATH"
-    unset nvm_default_bin
-    nvm() { unset -f nvm; source "$NVM_DIR/nvm.sh" --no-use; nvm "$@"; }
+    nvm() {
+        unfunction nvm
+        source "$NVM_DIR/nvm.sh" --no-use || return
+        nvm "$@"
+    }
+    if [[ -r "$NVM_DIR/alias/default" ]]; then
+        nvm_default=$(<"$NVM_DIR/alias/default")
+        if [[ ${nvm_default#v} == <->(|.<->(|.<->)) ]]; then
+            nvm_versions=( "$NVM_DIR"/versions/node/v${nvm_default#v}(|.*)(N/nOn[1]) )
+            if [[ -n $nvm_versions && -x $nvm_versions/bin/node ]]; then
+                path=("$nvm_versions/bin" "${path[@]}")
+            fi
+            unset nvm_versions
+        elif [[ -n $nvm_default ]]; then
+            nvm use --silent default
+        fi
+        unset nvm_default
+    fi
 fi
 
 # >>> vscode python
@@ -129,3 +141,7 @@ if [ -z "$VSCODE_PYTHON_AUTOACTIVATE_GUARD" ]; then
     fi
 fi
 # <<< vscode python
+
+if [[ -r ~/.zshrc.local ]]; then
+    source ~/.zshrc.local
+fi
