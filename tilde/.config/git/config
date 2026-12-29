@@ -1,6 +1,6 @@
 [user]
 	name = Aaron Adelson
-	email = aaron@parkade.com
+	email = aaronsadelson@gmail.com
 
 [core]
 	pager = "less --quit-if-one-screen"
@@ -49,5 +49,6 @@
 	algorithm = histogram
 	noprefix = yes
 	submodule = diff
+
 [pull]
 	ff = only
