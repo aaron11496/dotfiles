@@ -6,3 +6,5 @@
 .lein-repl-history
 .nrepl-port
 .vscode
+
+**/.claude/settings.local.json

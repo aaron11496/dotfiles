@@ -9,7 +9,7 @@ alias lah='ls -lah --group-directories-first'
 alias lash='ls -laSh --group-directories-first'
 
 # colorful ls/dir/grep
-if [ -x /usr/bin/dircolors ]; then
+if command -v dircolors >/dev/null 2>&1; then
     test -r ~/.dircolors && eval "$(dircolors -b ~/.dircolors)" || eval "$(dircolors -b)"
     alias ls='ls --color=auto'
     alias dir='dir --color=auto'
@@ -23,7 +23,7 @@ fi
 
 alias psg='ps -ef | grep'
 alias nwd='notify-send "JOB COMPLETE"'
-alias duh='du -h -d 1 . | sort -n'
+alias duh='du -h -d 1 . | sort -h'
 alias c='pygmentize -g'
 
 alias df='df -T'
@@ -51,6 +51,9 @@ alias gs='git status -s'
 alias gst='git stash'
 alias gstp='git stash show -p'
 alias gt='git tag'
+alias gmom='git fetch && git merge origin/HEAD'
+alias gdom='git diff origin/HEAD'
+alias gdsom='git diff --stat origin/HEAD'
 
 alias di='docker images'
 alias dp='docker ps'
@@ -60,13 +63,7 @@ alias dka='docker kill $(docker ps -q)'
 alias de='docker exec -it'
 alias dr='docker run -it --rm --net host'
 
-if [ "$ZSH_NAME" != '' ]; then
-    ALIAS_FLAGS="-g"
-else
-    ALIAS_CMD=""
-fi
-
-alias $ALIAS_FLAGS dcmp='docker compose'
-alias $ALIAS_FLAGS dcu='docker compose up'
-alias $ALIAS_FLAGS dcb='docker compose build'
-alias $ALIAS_FLAGS dcr='docker compose run --rm --service-ports'
+alias dcmp='docker compose'
+alias dcu='docker compose up'
+alias dcb='docker compose build'
+alias dcr='docker compose run --rm --service-ports'
